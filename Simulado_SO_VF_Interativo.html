@@ -1,0 +1,1632 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulado Interativo V ou F - Sistemas Operacionais (Cap. 5 a 9)</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+      --primary: #0b3b75;
+      --primary-hover: #082d5a;
+      --primary-soft: #e0ecff;
+      --true-bg: #ecfdf5;
+      --true-border: #10b981;
+      --true-text: #065f46;
+      --false-bg: #fef2f2;
+      --false-border: #ef4444;
+      --false-text: #991b1b;
+      --warn-bg: #fffbeb;
+      --warn-border: #f59e0b;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      --code-bg: #eef2f7;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --primary-soft: #1e3a5f;
+      --true-bg: #064e3b;
+      --true-border: #10b981;
+      --true-text: #a7f3d0;
+      --false-bg: #7f1d1d;
+      --false-border: #f87171;
+      --false-text: #fecaca;
+      --warn-bg: #451a03;
+      --warn-border: #f59e0b;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      --code-bg: #1e293b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.55;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    header.topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-tag {
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.78rem;
+      letter-spacing: 0.04em;
+      padding: 0.25rem 0.55rem;
+      border-radius: 6px;
+    }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: 0.98rem;
+    }
+
+    .topbar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .stat-pill {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.28rem 0.75rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .stat-pill strong {
+      color: var(--text);
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 0.45rem 0.85rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--surface-alt);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      background: var(--border);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    main.stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem 1rem 2rem;
+    }
+
+    .slide-card {
+      width: 100%;
+      max-width: 880px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.4rem;
+      min-height: 460px;
+      justify-content: space-between;
+    }
+
+    .slide-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.9rem;
+    }
+
+    .chapter-badge {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 0.28rem 0.7rem;
+      border-radius: 6px;
+    }
+
+    .question-counter {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .calc-tag {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 0.22rem 0.55rem;
+      border-radius: 5px;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--text);
+    }
+
+    .question-text {
+      font-size: 1.18rem;
+      font-weight: 500;
+      color: var(--text);
+      line-height: 1.65;
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.92em;
+      background: var(--code-bg);
+      padding: 0.12rem 0.38rem;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+    }
+
+    .data-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      font-size: 0.94rem;
+      overflow-x: auto;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    .data-table th,
+    .data-table td {
+      border: 1px solid var(--border);
+      padding: 0.42rem 0.65rem;
+      text-align: center;
+    }
+
+    .data-table th {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .answer-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-top: 0.25rem;
+    }
+
+    .choice-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      padding: 1.1rem 1.25rem;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 1.08rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .choice-btn:hover {
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    .choice-letter {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.98rem;
+      font-weight: 800;
+    }
+
+    .choice-btn.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .choice-btn.selected .choice-letter {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .choice-btn.correct {
+      border-color: var(--true-border);
+      background: var(--true-bg);
+      color: var(--true-text);
+    }
+
+    .choice-btn.correct .choice-letter {
+      background: var(--true-border);
+      color: #ffffff;
+      border-color: var(--true-border);
+    }
+
+    .choice-btn.incorrect {
+      border-color: var(--false-border);
+      background: var(--false-bg);
+      color: var(--false-text);
+    }
+
+    .choice-btn.incorrect .choice-letter {
+      background: var(--false-border);
+      color: #ffffff;
+      border-color: var(--false-border);
+    }
+
+    .feedback-banner {
+      border-radius: 10px;
+      padding: 0.75rem 1rem;
+      font-weight: 700;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      border: 1px solid transparent;
+    }
+
+    .feedback-banner.ok {
+      background: var(--true-bg);
+      border-color: var(--true-border);
+      color: var(--true-text);
+    }
+
+    .feedback-banner.err {
+      background: var(--false-bg);
+      border-color: var(--false-border);
+      color: var(--false-text);
+    }
+
+    .slide-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      border-top: 1px solid var(--border);
+      padding-top: 1rem;
+    }
+
+    .shortcut-hint {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .cover-title {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.25;
+    }
+
+    .cover-sub {
+      color: var(--text-muted);
+      font-size: 1rem;
+    }
+
+    .chapter-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .chapter-item {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.75rem 0.95rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+
+    .chapter-item:hover {
+      border-color: var(--primary);
+    }
+
+    .mode-selector {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    .mode-card {
+      border: 2px solid var(--border);
+      background: var(--surface-alt);
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      cursor: pointer;
+      text-align: left;
+      color: var(--text);
+    }
+
+    .mode-card.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .mode-card-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .mode-card-desc {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.85rem;
+    }
+
+    .summary-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.9rem;
+      text-align: center;
+    }
+
+    .summary-num {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .summary-label {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .chapter-breakdown {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .breakdown-row {
+      display: grid;
+      grid-template-columns: 1.5fr 2fr auto;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .bar-bg {
+      height: 10px;
+      background: var(--code-bg);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--primary);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 720px;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 1.4rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.75rem;
+    }
+
+    .map-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
+      gap: 0.45rem;
+    }
+
+    .map-cell {
+      height: 40px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .map-cell.current {
+      outline: 2px solid var(--primary);
+      outline-offset: 1px;
+    }
+
+    .map-cell.marked {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .map-cell.ok {
+      background: var(--true-bg);
+      border-color: var(--true-border);
+      color: var(--true-text);
+    }
+
+    .map-cell.err {
+      background: var(--false-bg);
+      border-color: var(--false-border);
+      color: var(--false-text);
+    }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+    }
+
+    .dot.marked { background: var(--primary-soft); border-color: var(--primary); }
+    .dot.ok { background: var(--true-bg); border-color: var(--true-border); }
+    .dot.err { background: var(--false-bg); border-color: var(--false-border); }
+
+    @media (max-width: 640px) {
+      .slide-card {
+        padding: 1.25rem;
+        min-height: 400px;
+      }
+      .answer-grid,
+      .mode-selector {
+        grid-template-columns: 1fr;
+      }
+      .question-text {
+        font-size: 1.05rem;
+      }
+      .breakdown-row {
+        grid-template-columns: 1fr;
+        gap: 0.25rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-tag">C012 - SO</span>
+      <span class="brand-title">Simulado Interativo V ou F (Cap. 5 a 9)</span>
+    </div>
+    <div class="topbar-controls">
+      <span class="stat-pill">Respondidas: <strong id="stat-answered">0/50</strong></span>
+      <span class="stat-pill" id="stat-score-pill">Acertos: <strong id="stat-score">0</strong></span>
+      <button class="btn" id="btn-mode-toggle" type="button">Modo: Estudo</button>
+      <button class="btn" id="btn-map" type="button">Mapa (G)</button>
+      <button class="btn" id="btn-theme" type="button">Tema Escuro</button>
+    </div>
+  </header>
+
+  <div class="progress-track">
+    <div class="progress-fill" id="progress-fill"></div>
+  </div>
+
+  <main class="stage">
+    <section class="slide-card" id="slide-container" aria-live="polite"></section>
+  </main>
+
+  <div class="modal-backdrop" id="map-modal" role="dialog" aria-modal="true" aria-labelledby="map-title">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 id="map-title" style="font-size: 1.08rem;">Navegação por Questões (1 a 50)</h2>
+        <button class="btn" id="btn-close-map" type="button">Fechar</button>
+      </div>
+      <div class="legend-row">
+        <span class="legend-item"><span class="dot"></span> Não respondida</span>
+        <span class="legend-item"><span class="dot marked"></span> Marcada (Modo Prova)</span>
+        <span class="legend-item"><span class="dot ok"></span> Correta</span>
+        <span class="legend-item"><span class="dot err"></span> Incorreta</span>
+      </div>
+      <div id="map-chapters"></div>
+    </div>
+  </div>
+
+  <script>
+    const CHAPTERS = [
+      { id: 5, name: "Capítulo 5: Scheduling de CPU", range: [1, 14] },
+      { id: 6, name: "Capítulo 6: Sincronização de Processos", range: [15, 23] },
+      { id: 7, name: "Capítulo 7: Memória Principal", range: [24, 32] },
+      { id: 8, name: "Capítulo 8: Memória Virtual", range: [33, 46] },
+      { id: 9, name: "Capítulo 9: Sistemas de I/O", range: [47, 50] }
+    ];
+
+    const QUESTIONS = [
+      {
+        id: 1,
+        chapter: 5,
+        calc: false,
+        text: "No ciclo de vida de um processo, quando ocorre uma operação de I/O e o processo passa do estado Running para Waiting, ao término da operação (I/O completion) ele retorna diretamente para o estado Running na CPU.",
+        answer: "F"
+      },
+      {
+        id: 2,
+        chapter: 5,
+        calc: false,
+        text: "A execução de um processo inicia-se com um pico de CPU (CPU burst), alternando-se com picos de I/O (I/O bursts), sendo denominados CPU-Bound os processos com longos picos de CPU e I/O-Bound os processos com curtos picos de CPU.",
+        answer: "V"
+      },
+      {
+        id: 3,
+        chapter: 5,
+        calc: false,
+        text: "A Fila de Prontos (Ready Queue) utilizada pelo Scheduler de Curto Prazo deve ser obrigatoriamente implementada segundo a política FIFO (First-In, First-Out), independentemente do algoritmo de escalonamento adotado.",
+        answer: "F"
+      },
+      {
+        id: 4,
+        chapter: 5,
+        calc: false,
+        text: "No esquema de escalonamento Não-Preemptivo (Cooperativo), o sistema operacional não interrompe o processo que está usando a CPU, de modo que o processo só a libera voluntariamente quando passa de Running para Waiting ou quando termina sua execução.",
+        answer: "V"
+      },
+      {
+        id: 5,
+        chapter: 5,
+        calc: false,
+        text: "O Despachante (Dispatcher) é o módulo responsável por realizar a mudança de contexto e mudar o sistema para a modalidade de usuário ao passar o controle da CPU para o processo selecionado pelo Scheduler de Curto Prazo, sendo chamada de Latência de Despacho o tempo gasto para interromper um processo e iniciar a execução de outro.",
+        answer: "V"
+      },
+      {
+        id: 6,
+        chapter: 5,
+        calc: false,
+        text: "Entre os critérios de avaliação de algoritmos de escalonamento, busca-se maximizar a Utilização da CPU e o Throughput, e minimizar o Tempo de Turnaround, o Tempo de Espera e o Tempo de Resposta; além disso, o Tempo de Turnaround é definido como o intervalo entre a submissão de um processo e a produção de seu primeiro resultado.",
+        answer: "F"
+      },
+      {
+        id: 7,
+        chapter: 5,
+        calc: true,
+        text: "Considere os processos P1, P2, P3 e P4 que chegam no instante t = 0 na ordem P1, P2, P3, P4. Utilizando o algoritmo FCFS (First-Come, First-Served), o Tempo Médio de Espera desses processos é igual a 11,0 ms.",
+        table: {
+          headers: ["Processo", "Ordem de Chegada (t = 0)", "Pico de CPU (ms)"],
+          rows: [
+            ["P1", "1º", "10"],
+            ["P2", "2º", "4"],
+            ["P3", "3º", "6"],
+            ["P4", "4º", "2"]
+          ]
+        },
+        answer: "V"
+      },
+      {
+        id: 8,
+        chapter: 5,
+        calc: true,
+        text: "Considere quatro processos com tempos de chegada (Arrival Time) e picos de CPU em milissegundos conforme a tabela abaixo. Utilizando o algoritmo SJF Não-Preemptivo (com desempate por FCFS), o Tempo Médio de Espera é igual a 3,0 ms.",
+        table: {
+          headers: ["Processo", "Arrival Time (ms)", "Pico de CPU (ms)"],
+          rows: [
+            ["P1", "0", "7"],
+            ["P2", "2", "4"],
+            ["P3", "4", "1"],
+            ["P4", "5", "4"]
+          ]
+        },
+        answer: "F"
+      },
+      {
+        id: 9,
+        chapter: 5,
+        calc: true,
+        text: "Considere os processos abaixo com tempos dados em milissegundos. Utilizando o algoritmo SJF Preemptivo, o Tempo Médio de Espera obtido é igual a 3,0 ms.",
+        table: {
+          headers: ["Processo", "Arrival Time (ms)", "Pico de CPU (ms)"],
+          rows: [
+            ["P1", "0", "7"],
+            ["P2", "2", "4"],
+            ["P3", "4", "1"],
+            ["P4", "5", "4"]
+          ]
+        },
+        answer: "V"
+      },
+      {
+        id: 10,
+        chapter: 5,
+        calc: true,
+        text: "Na fórmula de estimativa do próximo pico de CPU usada no SJF, <code>Tn+1 = a * tn + (1 - a) * Tn</code>, considerando <code>a = 0,5</code>, o valor real do último pico <code>tn = 14 ms</code> e a previsão anterior <code>Tn = 10 ms</code>, a próxima previsão <code>Tn+1</code> será igual a <code>11 ms</code>.",
+        answer: "F"
+      },
+      {
+        id: 11,
+        chapter: 5,
+        calc: true,
+        text: "Considere os processos chegando em t = 0 na ordem A, B, C, D (onde menor valor numérico indica maior prioridade). Utilizando Priority Scheduling Não-Preemptivo (com desempate por FCFS), o Tempo Médio de Espera é igual a 7,5 ms.",
+        table: {
+          headers: ["Processo", "Pico de CPU (ms)", "Prioridade"],
+          rows: [
+            ["A", "8", "2"],
+            ["B", "4", "1"],
+            ["C", "6", "2"],
+            ["D", "2", "3"]
+          ]
+        },
+        answer: "F"
+      },
+      {
+        id: 12,
+        chapter: 5,
+        calc: true,
+        text: "Considere os processos P1, P2 e P3 chegando em t = 0 na ordem P1, P2, P3, com picos de CPU iguais a 9 ms, 3 ms e 6 ms, respectivamente. Utilizando o algoritmo Round Robin (RR) com Quantum de tempo igual a 3 ms, o Tempo Médio de Espera é igual a 7,0 ms.",
+        table: {
+          headers: ["Processo", "Ordem de Chegada (t = 0)", "Pico de CPU (ms)"],
+          rows: [
+            ["P1", "1º", "9"],
+            ["P2", "2º", "3"],
+            ["P3", "3º", "6"]
+          ]
+        },
+        answer: "V"
+      },
+      {
+        id: 13,
+        chapter: 5,
+        calc: false,
+        text: "No Multilevel Queue Scheduling (MQS), os processos podem alternar dinamicamente entre as filas conforme seu CPU-Burst e o uso de Aging, enquanto no Multilevel Feedback-Queue Scheduling (MFS) cada processo é permanentemente designado a uma única fila.",
+        answer: "F"
+      },
+      {
+        id: 14,
+        chapter: 5,
+        calc: true,
+        text: "No Multiprocessamento Assimétrico (Master-Worker), somente a CPU Master acessa a Ready Queue para escalonar as demais CPUs (Workers); já em um sistema dual-core com Hyper-Threading (2 threads de hardware por núcleo), o sistema operacional enxerga 4 CPUs lógicas.",
+        answer: "V"
+      },
+      {
+        id: 15,
+        chapter: 6,
+        calc: false,
+        text: "Uma Race Condition (Condição de Corrida) ocorre quando vários processos cooperantes acessam e manipulam um recurso compartilhado de forma descontrolada, fazendo com que o resultado final dependa da ordem de acesso e podendo causar inconsistências no sistema.",
+        answer: "V"
+      },
+      {
+        id: 16,
+        chapter: 6,
+        calc: true,
+        text: "Considere uma variável compartilhada inicialmente com valor <code>counter = 10</code> e dois processos concorrentes: Processo A (<code>counter++</code>) e Processo B (<code>counter--</code>), executando em três passos cada (leitura para registrador local, soma/subtração no registrador e gravação em <code>counter</code>). Se A ler <code>counter</code> (10) e incrementar seu registrador para 11, depois B ler <code>counter</code> (10) e decrementar para 9, em seguida A gravar seu registrador em <code>counter</code> e por último B gravar seu registrador em <code>counter</code>, o valor final de <code>counter</code> será <code>10</code>.",
+        answer: "F"
+      },
+      {
+        id: 17,
+        chapter: 6,
+        calc: false,
+        text: "Entre as três regras de ouro para controlar uma Seção Crítica (CS), a regra do Progresso estabelece que, enquanto um processo estiver executando em sua CS, nenhum outro processo pode estar executando nessa mesma CS.",
+        answer: "F"
+      },
+      {
+        id: 18,
+        chapter: 6,
+        calc: false,
+        text: "A Solução de Peterson (Peterson's Solution) é uma solução em software para o problema da Seção Crítica limitada ao controle de apenas 2 processos cooperantes.",
+        answer: "V"
+      },
+      {
+        id: 19,
+        chapter: 6,
+        calc: true,
+        text: "Considere um Semáforo de Contagem <code>S</code> inicializado com <code>S = 5</code> para controlar o acesso a 5 conexões de um banco de dados. Se quatro threads executam <code>wait(S)</code> com sucesso e, em seguida, uma dessas threads executa <code>signal(S)</code> ao liberar sua conexão, o valor atual de <code>S</code> será igual a <code>2</code>.",
+        answer: "V"
+      },
+      {
+        id: 20,
+        chapter: 6,
+        calc: false,
+        text: "Um Semáforo Binário (Mutex Lock) varia apenas entre 0 e 1, devendo ser inicializado com 0 para indicar que a Seção Crítica está inicialmente livre para o primeiro processo que executar <code>wait()</code>.",
+        answer: "F"
+      },
+      {
+        id: 21,
+        chapter: 6,
+        calc: false,
+        text: "A principal desvantagem dos semáforos baseados em <code>while (s <= 0);</code> é a Espera em Ação (Busy Waiting), também chamada de SpinLock, pois o processo desperdiça ciclos de CPU percorrendo um loop contínuo enquanto aguarda a liberação do recurso.",
+        answer: "V"
+      },
+      {
+        id: 22,
+        chapter: 6,
+        calc: false,
+        text: "No Problema dos Leitores/Gravadores, é obrigatório bloquear o acesso simultâneo entre processos que realizam apenas operações de leitura sobre o recurso compartilhado; já no Problema do Jantar dos Filósofos, ocorre Deadlock se os 5 filósofos pegarem simultaneamente seu primeiro garfo adjacente e ficarem esperando pelo segundo.",
+        answer: "F"
+      },
+      {
+        id: 23,
+        chapter: 6,
+        calc: false,
+        text: "Em Java, um Monitor pode ser criado utilizando a palavra-chave <code>synchronized</code> (que usa o lock associado ao objeto para permitir apenas uma thread por vez no método), e uma estratégia para tornar uma classe thread-safe é torná-la imutável, como ocorre com <code>String</code> e classes wrappers (<code>Integer</code>, <code>Long</code>, <code>Double</code>, <code>Float</code>).",
+        answer: "V"
+      },
+      {
+        id: 24,
+        chapter: 7,
+        calc: true,
+        text: "Na proteção de memória em hardware com Registrador Base e Registrador Limite, se um processo possui Registrador Base igual a <code>200.000</code> e Registrador Limite igual a <code>50.000</code>, o endereço físico <code>250.000</code> é válido para acesso pelo programa na modalidade de usuário.",
+        answer: "F"
+      },
+      {
+        id: 25,
+        chapter: 7,
+        calc: false,
+        text: "Quando a vinculação de endereços (Address Binding) é feita em Tempo de Compilação ou em Tempo de Carga, o processo pode mover-se livremente de um segmento de memória para outro durante sua execução.",
+        answer: "F"
+      },
+      {
+        id: 26,
+        chapter: 7,
+        calc: true,
+        text: "A MMU (Memory Management Unit) é um dispositivo de hardware que realiza o mapeamento de endereços lógicos em endereços físicos em tempo de execução; se o Registrador de Relocação (Relocation Register) contém <code>18.000</code> e a CPU gera o endereço lógico <code>520</code>, o endereço físico correspondente será <code>18.520</code>.",
+        answer: "V"
+      },
+      {
+        id: 27,
+        chapter: 7,
+        calc: false,
+        text: "Na Carga Dinâmica, apenas o programa principal é carregado inicialmente na memória pelo loader enquanto as sub-rotinas permanecem em disco (evitando carregar sub-rotinas nunca chamadas); já na Vinculação Dinâmica, os programas utilizam Stubs para referenciar uma única cópia física da biblioteca compartilhada em RAM.",
+        answer: "V"
+      },
+      {
+        id: 28,
+        chapter: 7,
+        calc: false,
+        text: "No Swapping, o Swapping In consiste na remoção integral de um processo da memória principal para o disco (Swapfile), enquanto o Swapping Out é a volta integral do processo do disco para a memória principal.",
+        answer: "F"
+      },
+      {
+        id: 29,
+        chapter: 7,
+        calc: true,
+        text: "Considere uma lista de partições livres (holes) na ordem <code>[150 KB, 500 KB, 220 KB, 350 KB, 600 KB]</code> e um processo que solicita <code>240 KB</code>. Pelo método First Fit, o processo será alocado na partição de 500 KB (restando 260 KB); pelo Best Fit, na partição de 350 KB (restando 110 KB); e pelo Worst Fit, na partição de 600 KB (restando 360 KB).",
+        answer: "V"
+      },
+      {
+        id: 30,
+        chapter: 7,
+        calc: false,
+        text: "A Fragmentação Interna ocorre quando existe espaço total de memória livre suficiente para atender a uma solicitação, mas os espaços disponíveis não são contíguos; já a Fragmentação Externa ocorre quando o bloco de memória alocado a um processo é maior do que o necessário, gerando sobra dentro do próprio bloco.",
+        answer: "F"
+      },
+      {
+        id: 31,
+        chapter: 7,
+        calc: true,
+        text: "Considere um sistema com paginação onde o tamanho da página é de <code>4 bytes</code> e a Tabela de Páginas do processo é apresentada abaixo. Nesse sistema, o endereço físico correspondente ao endereço lógico <code>11</code> é igual a <code>7</code>.",
+        table: {
+          headers: ["Página (p)", "Quadro (f)"],
+          rows: [
+            ["0", "3"],
+            ["1", "5"],
+            ["2", "1"],
+            ["3", "6"]
+          ]
+        },
+        answer: "V"
+      },
+      {
+        id: 32,
+        chapter: 7,
+        calc: false,
+        text: "Na paginação, código reentrante é aquele que se modifica durante sua execução (Read-Write), não podendo ser compartilhado por múltiplos processos; além disso, na segmentação o endereço lógico é uma tupla tripla <code>&lt;número_segmento, número_página, deslocamento_da_página&gt;</code>.",
+        answer: "F"
+      },
+      {
+        id: 33,
+        chapter: 8,
+        calc: false,
+        text: "Na Paginação por Demanda Pura, nenhuma página do processo é carregada na memória até ser solicitada explicitamente, de modo que, ao posicionar o ponteiro na primeira instrução do processo, provoca-se imediatamente um Page Fault.",
+        answer: "V"
+      },
+      {
+        id: 34,
+        chapter: 8,
+        calc: false,
+        text: "No tratamento de um Page Fault, caso o bit válido-inválido na tabela de páginas esteja marcado como válido (<code>v</code>), é lançada uma exception (trap) para que o sistema operacional busque a página na memória secundária, aloque um quadro livre e reinicie a instrução.",
+        answer: "F"
+      },
+      {
+        id: 35,
+        chapter: 8,
+        calc: false,
+        text: "A tendência nos sistemas operacionais atuais, devido ao grande tamanho das memórias RAM modernas, é adotar Page Sizes pequenos (como 512 bytes), pois páginas pequenas reduzem a quantidade de Page Faults e diminuem o tamanho das tabelas de páginas.",
+        answer: "F"
+      },
+      {
+        id: 36,
+        chapter: 8,
+        calc: false,
+        text: "Na técnica de Cópia-após-Gravação (Copy-on-Write), processos Pai e Filho compartilham inicialmente as mesmas páginas físicas, sendo criada uma nova cópia física apenas da página modificada caso um dos processos tente gravar nela.",
+        answer: "V"
+      },
+      {
+        id: 37,
+        chapter: 8,
+        calc: false,
+        text: "O mecanismo de I/O Interlock permite travar páginas na memória principal para impedir que páginas envolvidas no recebimento de dados de operações de I/O em disco sofram swapping out ou sejam selecionadas como páginas vítimas.",
+        answer: "V"
+      },
+      {
+        id: 38,
+        chapter: 8,
+        calc: true,
+        text: "Considere a sequência de referências a páginas abaixo em uma memória com <code>3 quadros</code> disponíveis inicialmente vazios. Utilizando o algoritmo de substituição <strong>FIFO</strong>, ocorrerão exatamente <code>6 Page Faults</code>.",
+        dataText: "Sequência: 1, 2, 3, 2, 1, 4, 2, 5, 1, 4",
+        answer: "V"
+      },
+      {
+        id: 39,
+        chapter: 8,
+        calc: true,
+        text: "Considere a mesma sequência de referências a páginas abaixo em uma memória com <code>3 quadros</code> disponíveis inicialmente vazios. Utilizando o algoritmo <strong>OPTIMAL</strong>, ocorrerão exatamente <code>6 Page Faults</code>.",
+        dataText: "Sequência: 1, 2, 3, 2, 1, 4, 2, 5, 1, 4",
+        answer: "F"
+      },
+      {
+        id: 40,
+        chapter: 8,
+        calc: true,
+        text: "Considere a sequência de referências a páginas abaixo em uma memória com <code>3 quadros</code> disponíveis inicialmente vazios. Utilizando o algoritmo <strong>LRU (Least-Recently-Used)</strong>, ocorrerão exatamente <code>7 Page Faults</code>.",
+        dataText: "Sequência: 1, 2, 3, 2, 1, 4, 2, 5, 1, 4",
+        answer: "V"
+      },
+      {
+        id: 41,
+        chapter: 8,
+        calc: false,
+        text: "A Anomalia de Belady consiste no aumento da taxa de Page Faults ao aumentar o número de quadros alocados ao processo, sendo um problema que ocorre tanto no algoritmo FIFO quanto nos algoritmos OPTIMAL e LRU.",
+        answer: "F"
+      },
+      {
+        id: 42,
+        chapter: 8,
+        calc: true,
+        text: "No algoritmo Second Chance, suponha que, durante um Page Fault, o ponteiro da fila circular inspecione sequencialmente as páginas <code>A (bit = 1)</code>, <code>B (bit = 1)</code> e <code>C (bit = 0)</code>. Nesse cenário, a página A é escolhida imediatamente como página vítima por ser a primeira da fila.",
+        answer: "F"
+      },
+      {
+        id: 43,
+        chapter: 8,
+        calc: true,
+        text: "Considere 3 quadros ocupados pelas páginas <code>P1 (contador = 12)</code>, <code>P2 (contador = 3)</code> e <code>P3 (contador = 7)</code> no momento de um Page Fault. Aplicando o algoritmo LFU (Least Frequently Used), a página escolhida como vítima será P1; já pelo algoritmo MFU (Most Frequently Used), a vítima será P2.",
+        answer: "F"
+      },
+      {
+        id: 44,
+        chapter: 8,
+        calc: true,
+        text: "Utilizando Equal Allocation para distribuir <code>40 quadros</code> livres entre <code>5 processos</code>, cada processo recebe <code>8 quadros</code>; além disso, um processo com poucos quadros que entra em Page Faults sucessivos e gasta mais tempo paginando do que executando encontra-se no estado de Thrashing.",
+        answer: "V"
+      },
+      {
+        id: 45,
+        chapter: 8,
+        calc: false,
+        text: "Na Substituição Local (método mais utilizado), um processo pode obter um quadro mesmo quando ele está alocado a outro processo; já na Substituição Global, o processo só obtém um quadro às custas de liberar outro de seus próprios quadros.",
+        answer: "F"
+      },
+      {
+        id: 46,
+        chapter: 8,
+        calc: false,
+        text: "Nos Arquivos Mapeados em Memória (Memory-Mapped Files), após o primeiro <code>read()</code> trazer blocos do arquivo em disco para páginas do processo na memória, as demais operações de <code>read()</code> ou <code>write()</code> são realizadas diretamente nas páginas em memória, melhorando o desempenho de I/O.",
+        answer: "V"
+      },
+      {
+        id: 47,
+        chapter: 9,
+        calc: false,
+        text: "Nos modelos de programação de I/O, no I/O Síncrono o programa inicia a operação de I/O e continua executando outras tarefas enquanto aguarda notificação de conclusão, ao passo que no I/O Assíncrono o programa aguarda obrigatoriamente a conclusão da operação antes de prosseguir.",
+        answer: "F"
+      },
+      {
+        id: 48,
+        chapter: 9,
+        calc: false,
+        text: "Na Arquitetura de I/O, o Barramento de I/O conecta fisicamente o processador aos dispositivos (cada um com um endereço único), o Mapeamento de Memória permite que o processador acesse dados dos dispositivos como se estivessem na memória principal, e no I/O Baseado em Interrupções o dispositivo gera uma interrupção quando precisa da atenção do processador.",
+        answer: "V"
+      },
+      {
+        id: 49,
+        chapter: 9,
+        calc: false,
+        text: "O gerenciamento de dispositivos no sistema operacional inclui funções como carregamento de drivers, alocação de recursos, gerenciamento de energia, configuração/personalização e detecção/resolução de problemas, enquanto sistemas de arquivos como FAT32, NTFS e EXT4 organizam e gerenciam o armazenamento de dados em dispositivos como HDDs, SSDs e pendrives.",
+        answer: "V"
+      },
+      {
+        id: 50,
+        chapter: 9,
+        calc: false,
+        text: "A I/O em sistemas embarcados não possui restrições de hardware ou software e dispensa técnicas de otimização para E/S em tempo real na comunicação com sensores e atuadores.",
+        answer: "F"
+      }
+    ];
+
+    const STORAGE_KEY = "so_c012_vf_slides_v1";
+    const TOTAL_QUESTIONS = QUESTIONS.length;
+    const FINAL_SLIDE_INDEX = TOTAL_QUESTIONS + 1;
+
+    const state = {
+      currentSlide: 0,
+      mode: "study",
+      examSubmitted: false,
+      theme: "light",
+      answers: {}
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") {
+          if (typeof parsed.currentSlide === "number" && parsed.currentSlide >= 0 && parsed.currentSlide <= FINAL_SLIDE_INDEX) {
+            state.currentSlide = parsed.currentSlide;
+          }
+          if (parsed.mode === "study" || parsed.mode === "exam") {
+            state.mode = parsed.mode;
+          }
+          if (typeof parsed.examSubmitted === "boolean") {
+            state.examSubmitted = parsed.examSubmitted;
+          }
+          if (parsed.theme === "dark" || parsed.theme === "light") {
+            state.theme = parsed.theme;
+          }
+          if (parsed.answers && typeof parsed.answers === "object") {
+            state.answers = parsed.answers;
+          }
+        }
+      } catch (e) {
+        // Ignora erro de localStorage
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // Ignora erro de localStorage
+      }
+    }
+
+    function getChapterInfo(chapterId) {
+      return CHAPTERS.find((c) => c.id === chapterId);
+    }
+
+    function canShowCorrection() {
+      return state.mode === "study" || state.examSubmitted;
+    }
+
+    function computeStats() {
+      let answered = 0;
+      let correct = 0;
+      let wrong = 0;
+      QUESTIONS.forEach((q) => {
+        const marked = state.answers[q.id];
+        if (marked === "V" || marked === "F") {
+          answered += 1;
+          if (marked === q.answer) {
+            correct += 1;
+          } else {
+            wrong += 1;
+          }
+        }
+      });
+      return { answered, correct, wrong };
+    }
+
+    function applyTheme() {
+      document.documentElement.setAttribute("data-theme", state.theme);
+      const btn = document.getElementById("btn-theme");
+      btn.textContent = state.theme === "dark" ? "Tema Claro" : "Tema Escuro";
+    }
+
+    function updateTopbar() {
+      const stats = computeStats();
+      document.getElementById("stat-answered").textContent = `${stats.answered}/${TOTAL_QUESTIONS}`;
+
+      const scorePill = document.getElementById("stat-score-pill");
+      const scoreEl = document.getElementById("stat-score");
+      if (canShowCorrection()) {
+        scorePill.style.display = "inline-block";
+        scoreEl.textContent = `${stats.correct} (${stats.wrong} err)`;
+      } else {
+        scorePill.style.display = "none";
+      }
+
+      const modeBtn = document.getElementById("btn-mode-toggle");
+      modeBtn.textContent = state.mode === "study" ? "Modo: Estudo" : "Modo: Prova";
+
+      const progressPct = state.currentSlide === 0
+        ? 0
+        : state.currentSlide === FINAL_SLIDE_INDEX
+          ? 100
+          : (state.currentSlide / TOTAL_QUESTIONS) * 100;
+      document.getElementById("progress-fill").style.width = `${progressPct}%`;
+    }
+
+    function renderTableHtml(table) {
+      const ths = table.headers.map((h) => `<th>${h}</th>`).join("");
+      const trs = table.rows
+        .map((row) => `<tr>${row.map((cell) => `<td>${cell}</td>`).join("")}</tr>`)
+        .join("");
+      return `<div class="data-box"><table class="data-table"><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table></div>`;
+    }
+
+    function renderCoverSlide(container) {
+      const stats = computeStats();
+      const chapterCards = CHAPTERS.map((ch) => {
+        const total = ch.range[1] - ch.range[0] + 1;
+        return `
+          <button type="button" class="chapter-item" data-jump="${ch.range[0]}">
+            <span>${ch.name}</span>
+            <span class="chapter-badge">${total}</span>
+          </button>
+        `;
+      }).join("");
+
+      container.innerHTML = `
+        <div style="display:flex; flex-direction:column; gap:1.25rem;">
+          <div>
+            <span class="chapter-badge">50 Questões Fechadas (V ou F)</span>
+            <h1 class="cover-title" style="margin-top:0.65rem;">Sistemas Operacionais: Capítulos 5 a 9</h1>
+            <p class="cover-sub" style="margin-top:0.4rem;">
+              Slide deck interativo cobrindo teoria e exercícios de cálculo (escalonamento de CPU, sincronização, alocação de memória, paginação e substituição de páginas).
+            </p>
+          </div>
+
+          <div>
+            <div style="font-weight:700; font-size:0.9rem; margin-bottom:0.5rem;">Escolha o modo de resolução:</div>
+            <div class="mode-selector">
+              <button type="button" class="mode-card ${state.mode === "study" ? "active" : ""}" data-set-mode="study">
+                <div class="mode-card-title">Modo Estudo (Feedback Imediato)</div>
+                <div class="mode-card-desc">Mostra na hora se a marcação está correta ou incorreta.</div>
+              </button>
+              <button type="button" class="mode-card ${state.mode === "exam" ? "active" : ""}" data-set-mode="exam">
+                <div class="mode-card-title">Modo Prova (Corrigir no Final)</div>
+                <div class="mode-card-desc">Registra suas marcações e revela o resultado apenas ao finalizar.</div>
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <div style="font-weight:700; font-size:0.9rem; margin-bottom:0.5rem;">Ir direto para um capítulo:</div>
+            <div class="chapter-list">${chapterCards}</div>
+          </div>
+        </div>
+
+        <div class="slide-footer">
+          <span class="shortcut-hint">Atalhos: V (Verdadeiro), F (Falso), Setas (Navegar), G (Mapa)</span>
+          <div class="nav-group">
+            ${stats.answered > 0 ? `<button type="button" class="btn" id="btn-reset">Limpar Respostas</button>` : ""}
+            <button type="button" class="btn btn-primary" id="btn-start">
+              ${stats.answered > 0 ? "Continuar Simulado" : "Iniciar Questão 1"}
+            </button>
+          </div>
+        </div>
+      `;
+
+      container.querySelectorAll("[data-set-mode]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.mode = btn.getAttribute("data-set-mode");
+          saveState();
+          render();
+        });
+      });
+
+      container.querySelectorAll("[data-jump]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.currentSlide = Number(btn.getAttribute("data-jump"));
+          saveState();
+          render();
+        });
+      });
+
+      const resetBtn = container.querySelector("#btn-reset");
+      if (resetBtn) {
+        resetBtn.addEventListener("click", resetAll);
+      }
+
+      container.querySelector("#btn-start").addEventListener("click", () => {
+        state.currentSlide = 1;
+        saveState();
+        render();
+      });
+    }
+
+    function renderQuestionSlide(container, q) {
+      const ch = getChapterInfo(q.chapter);
+      const marked = state.answers[q.id];
+      const reveal = canShowCorrection() && (marked === "V" || marked === "F");
+
+      function getChoiceClass(val) {
+        if (!marked) return "";
+        if (!canShowCorrection()) {
+          return marked === val ? "selected" : "";
+        }
+        if (val === q.answer) return "correct";
+        if (marked === val && marked !== q.answer) return "incorrect";
+        return "";
+      }
+
+      let extraBlock = "";
+      if (q.table) {
+        extraBlock = renderTableHtml(q.table);
+      } else if (q.dataText) {
+        extraBlock = `<div class="data-box"><code>${q.dataText}</code></div>`;
+      }
+
+      let feedbackHtml = "";
+      if (reveal) {
+        const isCorrect = marked === q.answer;
+        const label = q.answer === "V" ? "Verdadeiro (V)" : "Falso (F)";
+        feedbackHtml = `
+          <div class="feedback-banner ${isCorrect ? "ok" : "err"}">
+            <span>${isCorrect ? "Resposta correta." : "Resposta incorreta."}</span>
+            <span>Gabarito oficial: ${label}</span>
+          </div>
+        `;
+      } else if (marked && !canShowCorrection()) {
+        feedbackHtml = `
+          <div class="data-box" style="font-weight:600;">
+            Alternativa marcada: ${marked === "V" ? "Verdadeiro (V)" : "Falso (F)"} (Modo Prova: correção ao final)
+          </div>
+        `;
+      }
+
+      const isLast = q.id === TOTAL_QUESTIONS;
+
+      container.innerHTML = `
+        <div style="display:flex; flex-direction:column; gap:1.15rem;">
+          <div class="slide-meta">
+            <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+              <span class="chapter-badge">${ch.name}</span>
+              ${q.calc ? `<span class="calc-tag">Com Cálculo</span>` : ""}
+            </div>
+            <span class="question-counter">Questão ${q.id} de ${TOTAL_QUESTIONS}</span>
+          </div>
+
+          <div class="question-text">${q.id}. ${q.text}</div>
+
+          ${extraBlock}
+
+          <div class="answer-grid">
+            <button type="button" class="choice-btn ${getChoiceClass("V")}" data-choice="V">
+              <span class="choice-letter">V</span>
+              <span>Verdadeiro</span>
+            </button>
+            <button type="button" class="choice-btn ${getChoiceClass("F")}" data-choice="F">
+              <span class="choice-letter">F</span>
+              <span>Falso</span>
+            </button>
+          </div>
+
+          ${feedbackHtml}
+        </div>
+
+        <div class="slide-footer">
+          <span class="shortcut-hint">Teclas: V / F para marcar | Setas para avançar ou voltar</span>
+          <div class="nav-group">
+            <button type="button" class="btn" id="btn-home">Início</button>
+            <button type="button" class="btn" id="btn-prev">Anterior</button>
+            <button type="button" class="btn btn-primary" id="btn-next">
+              ${isLast ? "Ver Resultado" : "Próxima"}
+            </button>
+          </div>
+        </div>
+      `;
+
+      container.querySelectorAll("[data-choice]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          markAnswer(q.id, btn.getAttribute("data-choice"));
+        });
+      });
+
+      container.querySelector("#btn-home").addEventListener("click", () => goToSlide(0));
+      container.querySelector("#btn-prev").addEventListener("click", () => goToSlide(q.id - 1));
+      container.querySelector("#btn-next").addEventListener("click", () => goToSlide(q.id + 1));
+    }
+
+    function renderSummarySlide(container) {
+      const stats = computeStats();
+      const showResults = state.mode === "study" || state.examSubmitted;
+      const pct = Math.round((stats.correct / TOTAL_QUESTIONS) * 100);
+
+      const breakdownHtml = CHAPTERS.map((ch) => {
+        const chQuestions = QUESTIONS.filter((q) => q.chapter === ch.id);
+        const chCorrect = chQuestions.filter((q) => state.answers[q.id] === q.answer).length;
+        const chPct = Math.round((chCorrect / chQuestions.length) * 100);
+        return `
+          <div class="breakdown-row">
+            <span>${ch.name}</span>
+            <div class="bar-bg"><div class="bar-fill" style="width:${showResults ? chPct : 0}%"></div></div>
+            <span>${showResults ? `${chCorrect}/${chQuestions.length} (${chPct}%)` : `${chQuestions.filter((q) => state.answers[q.id]).length}/${chQuestions.length} marcadas`}</span>
+          </div>
+        `;
+      }).join("");
+
+      const wrongIds = QUESTIONS
+        .filter((q) => state.answers[q.id] && state.answers[q.id] !== q.answer)
+        .map((q) => q.id);
+
+      const unansweredIds = QUESTIONS
+        .filter((q) => !state.answers[q.id])
+        .map((q) => q.id);
+
+      container.innerHTML = `
+        <div style="display:flex; flex-direction:column; gap:1.25rem;">
+          <div class="slide-meta">
+            <span class="chapter-badge">Resumo Final</span>
+            <span class="question-counter">Simulado Concluído</span>
+          </div>
+
+          ${!showResults ? `
+            <div class="data-box" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.75rem;">
+              <span>Você está no <strong>Modo Prova</strong>. Respondeu ${stats.answered} de ${TOTAL_QUESTIONS} questões.</span>
+              <button type="button" class="btn btn-primary" id="btn-submit-exam">Finalizar e Corrigir Agora</button>
+            </div>
+          ` : `
+            <div class="summary-grid">
+              <div class="summary-box">
+                <div class="summary-num">${stats.correct}/${TOTAL_QUESTIONS}</div>
+                <div class="summary-label">Acertos Totais</div>
+              </div>
+              <div class="summary-box">
+                <div class="summary-num">${pct}%</div>
+                <div class="summary-label">Aproveitamento</div>
+              </div>
+              <div class="summary-box">
+                <div class="summary-num">${stats.wrong}</div>
+                <div class="summary-label">Erros</div>
+              </div>
+              <div class="summary-box">
+                <div class="summary-num">${TOTAL_QUESTIONS - stats.answered}</div>
+                <div class="summary-label">Em Branco</div>
+              </div>
+            </div>
+          `}
+
+          <div>
+            <div style="font-weight:700; font-size:0.95rem; margin-bottom:0.65rem;">Desempenho por Capítulo</div>
+            <div class="chapter-breakdown">${breakdownHtml}</div>
+          </div>
+
+          ${showResults && wrongIds.length > 0 ? `
+            <div>
+              <div style="font-weight:700; font-size:0.9rem; margin-bottom:0.45rem;">Questões erradas (clique para revisar):</div>
+              <div class="map-grid">
+                ${wrongIds.map((id) => `<button type="button" class="map-cell err" data-jump="${id}">${id}</button>`).join("")}
+              </div>
+            </div>
+          ` : ""}
+
+          ${unansweredIds.length > 0 ? `
+            <div>
+              <div style="font-weight:700; font-size:0.9rem; margin-bottom:0.45rem;">Questões não respondidas:</div>
+              <div class="map-grid">
+                ${unansweredIds.map((id) => `<button type="button" class="map-cell" data-jump="${id}">${id}</button>`).join("")}
+              </div>
+            </div>
+          ` : ""}
+        </div>
+
+        <div class="slide-footer">
+          <button type="button" class="btn" id="btn-reset-end">Reiniciar Tudo</button>
+          <div class="nav-group">
+            <button type="button" class="btn" id="btn-prev-end">Voltar à Questão 50</button>
+            <button type="button" class="btn btn-primary" id="btn-home-end">Capa</button>
+          </div>
+        </div>
+      `;
+
+      const submitBtn = container.querySelector("#btn-submit-exam");
+      if (submitBtn) {
+        submitBtn.addEventListener("click", () => {
+          state.examSubmitted = true;
+          saveState();
+          render();
+        });
+      }
+
+      container.querySelectorAll("[data-jump]").forEach((btn) => {
+        btn.addEventListener("click", () => goToSlide(Number(btn.getAttribute("data-jump"))));
+      });
+
+      container.querySelector("#btn-reset-end").addEventListener("click", resetAll);
+      container.querySelector("#btn-prev-end").addEventListener("click", () => goToSlide(TOTAL_QUESTIONS));
+      container.querySelector("#btn-home-end").addEventListener("click", () => goToSlide(0));
+    }
+
+    function render() {
+      applyTheme();
+      updateTopbar();
+
+      const container = document.getElementById("slide-container");
+      if (state.currentSlide === 0) {
+        renderCoverSlide(container);
+      } else if (state.currentSlide >= 1 && state.currentSlide <= TOTAL_QUESTIONS) {
+        renderQuestionSlide(container, QUESTIONS[state.currentSlide - 1]);
+      } else {
+        renderSummarySlide(container);
+      }
+    }
+
+    function markAnswer(questionId, value) {
+      state.answers[questionId] = value;
+      saveState();
+      render();
+    }
+
+    function goToSlide(index) {
+      if (index < 0) index = 0;
+      if (index > FINAL_SLIDE_INDEX) index = FINAL_SLIDE_INDEX;
+      state.currentSlide = index;
+      saveState();
+      render();
+    }
+
+    function resetAll() {
+      state.answers = {};
+      state.examSubmitted = false;
+      state.currentSlide = 0;
+      saveState();
+      render();
+    }
+
+    function openMap() {
+      const container = document.getElementById("map-chapters");
+      const showRes = canShowCorrection();
+
+      container.innerHTML = CHAPTERS.map((ch) => {
+        const qs = QUESTIONS.filter((q) => q.chapter === ch.id);
+        const cells = qs.map((q) => {
+          const marked = state.answers[q.id];
+          let cls = "map-cell";
+          if (state.currentSlide === q.id) cls += " current";
+          if (marked) {
+            if (!showRes) {
+              cls += " marked";
+            } else if (marked === q.answer) {
+              cls += " ok";
+            } else {
+              cls += " err";
+            }
+          }
+          return `<button type="button" class="${cls}" data-map-jump="${q.id}">${q.id}</button>`;
+        }).join("");
+
+        return `
+          <div style="margin-bottom:0.9rem;">
+            <div style="font-weight:700; font-size:0.86rem; margin-bottom:0.4rem; color:var(--text-muted);">${ch.name}</div>
+            <div class="map-grid">${cells}</div>
+          </div>
+        `;
+      }).join("");
+
+      container.querySelectorAll("[data-map-jump]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          closeMap();
+          goToSlide(Number(btn.getAttribute("data-map-jump")));
+        });
+      });
+
+      document.getElementById("map-modal").classList.add("open");
+    }
+
+    function closeMap() {
+      document.getElementById("map-modal").classList.remove("open");
+    }
+
+    document.getElementById("btn-mode-toggle").addEventListener("click", () => {
+      state.mode = state.mode === "study" ? "exam" : "study";
+      if (state.mode === "exam") {
+        state.examSubmitted = false;
+      }
+      saveState();
+      render();
+    });
+
+    document.getElementById("btn-theme").addEventListener("click", () => {
+      state.theme = state.theme === "light" ? "dark" : "light";
+      saveState();
+      render();
+    });
+
+    document.getElementById("btn-map").addEventListener("click", openMap);
+    document.getElementById("btn-close-map").addEventListener("click", closeMap);
+    document.getElementById("map-modal").addEventListener("click", (e) => {
+      if (e.target.id === "map-modal") closeMap();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      const mapOpen = document.getElementById("map-modal").classList.contains("open");
+      if (e.key === "Escape" && mapOpen) {
+        closeMap();
+        return;
+      }
+      if (e.key.toLowerCase() === "g") {
+        if (mapOpen) closeMap();
+        else openMap();
+        return;
+      }
+      if (mapOpen) return;
+
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        goToSlide(state.currentSlide + 1);
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        goToSlide(state.currentSlide - 1);
+      } else if (state.currentSlide >= 1 && state.currentSlide <= TOTAL_QUESTIONS) {
+        const k = e.key.toLowerCase();
+        if (k === "v" || k === "1") {
+          markAnswer(state.currentSlide, "V");
+        } else if (k === "f" || k === "2") {
+          markAnswer(state.currentSlide, "F");
+        }
+      }
+    });
+
+    loadState();
+    render();
+  </script>
+</body>
+</html>
